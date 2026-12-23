@@ -1,0 +1,54 @@
+Drivegen 1.0.0-rc8 — Sonic 3 Ring / FM5 Trace
+
+Based on the RC8 Sonic3 SoundDriverTrace source.
+
+Changes:
+- Removed the foreground playback service and all foreground-media, notification and wake-lock permissions.
+- Emulation now pauses when the Activity loses foreground (including screen lock); frame/audio loop is stopped before an automatic state snapshot is written to filesDir/mega_drive_auto_saves/slot_0.mdks.
+- On window focus regain, playback resumes only if it was running before the screen lock. A manually paused game remains paused.
+- Increased virtual D-pad and action buttons to 60 dp base size (scaled by the existing controls setting).
+- Moved START to a separate lower-center position, slightly toward the action buttons; it is no longer embedded among A/B/C.
+- Preserved YM2612, SN76489, Z80, scheduler and PCM implementation from the diagnostic RC8 source.
+
+Important limitations:
+- Automatic resume is guaranteed while Android retains the app process/ViewModel during screen lock. If Android kills the process, this build has an automatic snapshot but does not yet automatically reconstruct the ROM session from that snapshot after a cold process restart.
+- Android APK build and physical-device screen-lock tests have not been run in this environment.
+- The Sonic 3 trace shows command 0x33 being read and queued and SFX track S2 active; it does not yet prove the final PCM contribution of the ring sound.
+
+
+## RC8 Wi-Fi discovery update
+- Добавлено автоматическое обнаружение других устройств Drivegen через Android Network Service Discovery (DNS-SD).
+- Ведущий публикует комнату в локальной сети; второй телефон выбирает устройство из списка вместо ручного ввода IP.
+- Существующий UDP lockstep, проверка SHA-256 ROM и синхронизация ввода сохранены.
+- Звуковой тракт YM2612/PSG не изменялся: команда кольца 0x33 наблюдается в mailbox/очереди, но причина отсутствия слышимого эффекта пока не локализована. Поле байта +08 в снимке SMPS-дорожки переименовано в raw+08: без проверки формата конкретной дорожки его нельзя считать индексом инструмента.
+
+RC8 — SONIC 3 RING / FM5 TRACE (versionCode 32)
+
+ЦЕЛЕВОЙ ОБРАЗ ДЛЯ АНАЛИЗА
+- Проверен пользовательский Sonic The Hedgehog 3 (USA), 2 097 152 байта.
+- CRC32: 9BC192CE; SHA-1: 75E9C4705259D84112B3E697A6C00A0813D47D71.
+- Заголовочная checksum ROM: A8F2; вычисленная сумма совпадает.
+- Сам ROM не включён в проект и ZIP.
+
+НОВАЯ ДИАГНОСТИКА
+- Отдельно считаются YM2612 KEY-ON и KEY-OFF по каждому FM-каналу и маске операторов.
+- Добавлен снимок FM5: F-Number/block, алгоритм, feedback, pan, регистры операторов, key state, envelope stage/value.
+- Для каждого FM-канала фиксируется RMS и peak его вклада в последний PCM-блок. Это измерение до общего FM/PSG-микшера.
+- Добавлена история изменений указателя данных SFX-дорожек S0-S6 и длительности события.
+- Выводится физическое отображение указателя S2 через текущий Z80 bank register на адрес ROM.
+- Диагностика Z80 показывает pending interrupt, количество запросов, принятых прерываний и объединённых запросов.
+- Поле +08 в дампе SMPS оставлено как raw+08: это сырой байт структуры дорожки, а не подтверждённый номер инструмента.
+
+ВАЖНО
+- Изменения диагностические. Алгоритмы генерации YM2612/PSG и PCM-смешивание не менялись.
+- Дополнительные счётчики и измерения немного увеличивают нагрузку; это временная диагностическая сборка.
+- Звук подбора кольца не объявляется исправленным. Цель сборки — определить, проходит ли SFX S2 через указатель/команды, выполняется ли KEY-ON FM5 и формирует ли FM5 ненулевой PCM-сигнал.
+
+
+НАЗВАНИЕ И АВТОРСТВО
+- Название приложения и проекта изменено на Drivegen.
+- Бурдин Никита Михайлович — автор проекта. Информация отображается в разделе «Настройки» приложения.
+- Название Gradle-проекта также изменено на Drivegen.
+- Технический Android applicationId и Kotlin namespace `ru.megadrive.kotlin` сохранены для совместимости обновлений.
+- Android label и имя комнаты локальной сети отображаются как Drivegen. Тип службы NSD изменён на `_drivegen._udp.`; для мультиплеера оба телефона должны использовать сборку Drivegen.
+- versionCode увеличен до 34; versionName: 1.0.0-rc8-drivegen.

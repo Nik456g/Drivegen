@@ -1,0 +1,53 @@
+Checks performed:
+- Kotlin emulator core compilation: PASS.
+- AndroidManifest XML parse: PASS.
+- Static search: no GamePlaybackService declaration/references, no FOREGROUND_SERVICE or WAKE_LOCK permission: PASS.
+- Lifecycle wiring: Activity onPause requests pause + auto snapshot; window focus regain conditionally resumes: PASS by source inspection.
+- ZIP integrity: checked after packaging.
+
+Not performed:
+- Full Android Gradle/Compose build (Gradle wrapper/Android SDK unavailable in this environment).
+- APK installation or physical-device screen lock/unlock test.
+- Cold process-death restore test.
+
+
+Wi-Fi discovery update: добавлен Android NSD/DNS-SD поиск устройств и выбор найденного ведущего из списка. Полная Android Gradle/Compose сборка и проверка на двух физических телефонах не выполнены в этой среде.
+
+АДДЕНДУМ — RC8 SONIC 3 RING / FM5 TRACE (versionCode 32)
+
+ПРОВЕРЕНО
+- Пользовательский ROM прочитан напрямую: размер 2 097 152 байта, CRC32 9BC192CE, SHA-1 75E9C4705259D84112B3E697A6C00A0813D47D71.
+- Заголовочная checksum A8F2 совпадает с независимой суммой слов области ROM $0200..конец.
+- Для лога с bank=$019 и SFX S2 ptr=$DE40 расчётное отображение окна Z80 даёт физический адрес ROM $0CDE40; по этому адресу есть непустые данные.
+- Kotlin emulator core компилируется kotlinc после добавления диагностических счётчиков и снимка FM5.
+- Звуковой путь/математические операции формирования PCM не переписывались; добавлены только измерения состояния/выходного вклада каналов.
+
+НЕ ПРОВЕРЕНО
+- Полный Android Gradle/Compose build и APK: Android SDK/Gradle wrapper отсутствуют в среде.
+- Запуск именно этого ROM в эмуляторе из среды подготовки невозможен; ROM не включён в архив.
+- Реальное устранение отсутствующего звука кольца не подтверждено. Для этого нужен новый лог из этой диагностической сборки непосредственно после подбора кольца.
+- Физическая нагрузка новых диагностических счётчиков и поведение на телефоне не измерялись.
+
+ЧТО ПРИСЛАТЬ
+- Запустить проверенный Sonic 3 USA, подобрать одно кольцо и сразу поставить игру на паузу.
+- Скопировать строки: Z80 INT; SMPS SFX tracks; SFX pointer writes/trace; S2 ROM pointer map; YM KEY-ON/OFF writes by channel; YM FM5 channel.
+- Не нужно присылать новый ROM повторно: этот образ уже идентифицирован по CRC32/SHA-1.
+
+- Синтетический тест YM2612 FM5: канал/операторы действительно формируют ненулевой сигнал; debug-снимок показывает ключи, огибающие и RMS/peak.
+- Сравнение PCM hash с базовой YM2612 и диагностической YM2612 на одинаковой последовательности регистров: hash совпадает (`-1046590335`), число ненулевых отсчётов совпадает (1024/1024).
+
+
+АДДЕНДУМ — АВТОРСТВО (versionCode 33)
+- Автор проекта: Бурдин Никита Михайлович.
+- В SettingsScreen добавлен блок «Об авторе».
+- README.md, RELEASE_NOTES.txt и AUTHOR.txt содержат те же сведения.
+- Проверка Android Compose сборкой не выполнена: Gradle/Android SDK недоступны в среде.
+
+
+ОБНОВЛЕНИЕ НАЗВАНИЯ — DRIVEGEN (versionCode 34)
+- Название приложения в Android launcher: Drivegen.
+- Название Gradle-проекта: Drivegen.
+- Автор: Бурдин Никита Михайлович.
+- Изменено имя обнаруживаемой NSD-комнаты и тип службы на _drivegen._udp.
+- Android applicationId / Kotlin namespace ru.megadrive.kotlin намеренно не менялись, чтобы не менять идентичность установленного приложения.
+- APK не собран: полная Android Gradle/SDK-сборка в данной среде недоступна.

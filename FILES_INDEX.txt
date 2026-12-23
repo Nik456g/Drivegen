@@ -1,0 +1,24 @@
+СОСТАВ ПРОЕКТА DRIVEGEN — 1.0.0-rc8
+
+Корневые файлы:
+- README.md — назначение, архитектура, ограничения, сборка и автор проекта.
+- AUTHOR.txt — сведения об авторе проекта.
+- RELEASE_NOTES.txt — изменения аудиовывода и диагностики этой сборки.
+- BUILD_STATUS.txt — проверки и ограничения.
+- FILES_INDEX.txt — этот список.
+- build.gradle.kts / settings.gradle.kts / gradle.properties — Gradle-конфигурация.
+
+Исходный код:
+- app/src/main/java/ru/megadrive/kotlin/MainActivity.kt — библиотека, игровой экран, отдельные окна и диагностический отчёт.
+- EmulatorSessionViewModel.kt — состояние сеанса, загрузка ROM и навигация.
+- audio/AndroidAudioOutput.kt — передача PCM в AudioTrack.
+- emulator/ — CPU 68000/Z80, VDP, шины, картридж, YM2612, PSG, планировщик, сохранения и Wi-Fi.
+- library/ — локальная база библиотеки ROM.
+- app/src/test/java — регрессионные тесты.
+
+В архив не включены ROM-файлы, APK, сторонние ядра и промежуточные архивы RC-ревизий.
+
+Sound-path diagnostics (Sonic 3 SMPS-Z80): MemoryBus records 68000 mailbox writes at 1C0A-1C0C; Z80MemoryBus records accesses at 1C05-1C0C and bank-window reads. See Sonic3SoundMailboxTraceTest.kt and RELEASE_NOTES.txt.
+
+Диагностика Sonic 3: Sonic3SoundMailboxTraceTest.kt покрывает mailbox/queue; Z80MemoryBus.kt выводит SMPS track snapshots (music 1C40, SFX 1DF0), YM KEY ON per channel и ROM-bank telemetry; Z80Cpu.kt выводит последние 40 PC/opcode. Подробности и ограничения — RELEASE_NOTES.txt и BUILD_STATUS.txt.
+- Диагностика Sonic 3 Ring/FM5: SFX pointer trace, YM2612 FM5 operator/PCM contribution, Z80 interrupt request/acceptance counters.
